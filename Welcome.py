@@ -1,5 +1,8 @@
 
 import tkinter as tk
+import subprocess
+import sys
+import os
 
 # Create main window
 window = tk.Tk()
@@ -7,6 +10,21 @@ window.title("InfoTechCenter")
 window.geometry("600x500")
 window.configure(bg="#101820")
 window.resizable(False, False)
+
+
+# Open Fuel.py
+def open_fuel():
+    fuel_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Fuel.py")
+
+    if os.path.exists(fuel_path):
+        window.destroy()
+        subprocess.Popen([sys.executable, fuel_path])
+    else:
+        tk.messagebox.showerror(
+            "Error",
+            "Fuel.py could not be found!"
+        )
+
 
 # Loading screen
 loading_title = tk.Label(
@@ -105,7 +123,7 @@ def show_welcome_screen():
         bg="#101820",
         justify="center"
     )
-    message.pack(pady=20)
+    message.pack(pady=15)
 
     # Safety reminder
     safety = tk.Label(
@@ -115,17 +133,34 @@ def show_welcome_screen():
         fg="#00FF99",
         bg="#101820"
     )
-    safety.pack(pady=20)
+    safety.pack(pady=12)
+
+    # Fuel button
+    fuel_button = tk.Button(
+        window,
+        text="FUEL",
+        font=("Arial", 13, "bold"),
+        fg="white",
+        bg="#0077A8",
+        activebackground="#00BFFF",
+        activeforeground="white",
+        width=15,
+        height=1,
+        relief="flat",
+        cursor="hand2",
+        command=open_fuel
+    )
+    fuel_button.pack(pady=10)
 
     # Bottom message
     footer = tk.Label(
         window,
         text="HAVE A SAFE AND ENJOYABLE RIDE!",
-        font=("Arial", 15, "bold"),
+        font=("Arial", 13, "bold"),
         fg="white",
         bg="#101820"
     )
-    footer.pack(pady=20)
+    footer.pack(pady=10)
 
 
 # Start loading
