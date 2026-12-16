@@ -1,13 +1,15 @@
 
 import tkinter as tk
 from tkinter import messagebox
-import subprocess
-import sys
-import os
 
-# -----------------------------
+# Import your other pages
+from Fuel import show_fuel
+from Weather import show_weather
+
+
+# =====================================
 # MAIN WINDOW
-# -----------------------------
+# =====================================
 
 window = tk.Tk()
 window.title("InfoTechCenter")
@@ -24,48 +26,9 @@ GRAY = "#AAB7C4"
 GREEN = "#00E6A0"
 
 
-# -----------------------------
-# OPEN OTHER PAGES
-# -----------------------------
-
-def open_page(filename):
-
-    folder = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(folder, filename)
-
-    if os.path.exists(file_path):
-
-        try:
-            subprocess.Popen(
-                [sys.executable, file_path],
-                cwd=folder
-            )
-
-        except Exception as error:
-            messagebox.showerror(
-                "Launch Error",
-                str(error)
-            )
-
-    else:
-        messagebox.showerror(
-            "File Not Found",
-            f"{filename} could not be found!\n\n"
-            "Make sure it is in the same folder as this file."
-        )
-
-
-def open_fuel():
-    open_page("Fuel.py")
-
-
-def open_weather():
-    open_page("Weather.py")
-
-
-# -----------------------------
+# =====================================
 # LOADING SCREEN
-# -----------------------------
+# =====================================
 
 loading_frame = tk.Frame(window, bg=BG)
 loading_frame.pack(fill="both", expand=True)
@@ -88,7 +51,6 @@ loading_subtitle = tk.Label(
 )
 loading_subtitle.pack(pady=8)
 
-# Progress bar background
 bar_background = tk.Frame(
     loading_frame,
     bg="#263448",
@@ -98,7 +60,6 @@ bar_background = tk.Frame(
 bar_background.pack(pady=15)
 bar_background.pack_propagate(False)
 
-# Progress bar
 progress_bar = tk.Frame(
     bar_background,
     bg=BLUE,
@@ -117,16 +78,97 @@ progress_text = tk.Label(
 progress_text.pack(pady=5)
 
 
-# -----------------------------
+# =====================================
+# PAGE CONTAINER
+# =====================================
+
+page_container = tk.Frame(window, bg=BG)
+
+
+def clear_page():
+    for widget in page_container.winfo_children():
+        widget.destroy()
+
+
+# =====================================
+# NAVIGATION
+# =====================================
+
+def show_fuel_page():
+    clear_page()
+
+    show_fuel(
+        page_container,
+        show_welcome_screen
+    )
+
+
+def show_weather_page():
+    clear_page()
+
+    show_weather(
+        page_container,
+        show_welcome_screen
+    )
+
+
+# =====================================
+# BUTTON DESIGN
+# =====================================
+
+def create_button(parent, text, command):
+
+    button = tk.Button(
+        parent,
+        text=text,
+        font=("Arial", 13, "bold"),
+        fg=WHITE,
+        bg="#173B58",
+        activebackground=BLUE,
+        activeforeground=WHITE,
+        relief="flat",
+        bd=0,
+        cursor="hand2",
+        height=2,
+        command=command
+    )
+
+    button.bind(
+        "<Enter>",
+        lambda event: button.config(bg="#087EAD")
+    )
+
+    button.bind(
+        "<Leave>",
+        lambda event: button.config(bg="#173B58")
+    )
+
+    return button
+
+
+# =====================================
 # WELCOME SCREEN
-# -----------------------------
+# =====================================
 
 def show_welcome_screen():
 
-    loading_frame.destroy()
+    global loading_frame
 
-    # Main container
-    main_frame = tk.Frame(window, bg=BG)
+    # Destroy loading screen only once
+    if loading_frame is not None:
+        loading_frame.destroy()
+        loading_frame = None
+
+    # Clear the previous page
+    clear_page()
+
+    # Display main page container
+    page_container.pack(fill="both", expand=True)
+
+    main_frame = tk.Frame(
+        page_container,
+        bg=BG
+    )
     main_frame.pack(fill="both", expand=True)
 
     # Header
@@ -152,12 +194,11 @@ def show_welcome_screen():
     version.pack(side="right", pady=8)
 
     # Divider
-    divider = tk.Frame(
+    tk.Frame(
         main_frame,
         bg="#263448",
         height=1
-    )
-    divider.pack(fill="x", padx=30, pady=8)
+    ).pack(fill="x", padx=30, pady=8)
 
     # Welcome card
     welcome_card = tk.Frame(
@@ -170,25 +211,23 @@ def show_welcome_screen():
         pady=12
     )
 
-    welcome = tk.Label(
+    tk.Label(
         welcome_card,
         text="WELCOME ABOARD",
         font=("Arial", 25, "bold"),
         fg=WHITE,
         bg=CARD
-    )
-    welcome.pack(pady=(22, 5))
+    ).pack(pady=(22, 5))
 
-    greeting = tk.Label(
+    tk.Label(
         welcome_card,
         text="Hello, Passenger!",
         font=("Arial", 15, "bold"),
         fg=BLUE,
         bg=CARD
-    )
-    greeting.pack(pady=5)
+    ).pack(pady=5)
 
-    message = tk.Label(
+    tk.Label(
         welcome_card,
         text="Your journey starts here.\n"
              "Your comfort and safety are our priority.\n"
@@ -197,65 +236,29 @@ def show_welcome_screen():
         fg=GRAY,
         bg=CARD,
         justify="center"
-    )
-    message.pack(pady=(8, 20))
+    ).pack(pady=(8, 20))
 
-    # Quick access heading
-    features_title = tk.Label(
+    # Quick access
+    tk.Label(
         main_frame,
         text="QUICK ACCESS",
         font=("Arial", 11, "bold"),
         fg=WHITE,
         bg=BG
-    )
-    features_title.pack(
+    ).pack(
         anchor="w",
         padx=35,
         pady=(10, 8)
     )
 
-    # Button container
-    button_frame = tk.Frame(
-        main_frame,
-        bg=BG
-    )
+    button_frame = tk.Frame(main_frame, bg=BG)
     button_frame.pack(fill="x", padx=30)
-
-    # Button creation function
-    def create_button(parent, text, command):
-
-        button = tk.Button(
-            parent,
-            text=text,
-            font=("Arial", 13, "bold"),
-            fg=WHITE,
-            bg="#173B58",
-            activebackground=BLUE,
-            activeforeground=WHITE,
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            height=2,
-            command=command
-        )
-
-        button.bind(
-            "<Enter>",
-            lambda event: button.config(bg="#087EAD")
-        )
-
-        button.bind(
-            "<Leave>",
-            lambda event: button.config(bg="#173B58")
-        )
-
-        return button
 
     # Fuel button
     fuel_button = create_button(
         button_frame,
         "FUEL",
-        open_fuel
+        show_fuel_page
     )
 
     fuel_button.pack(
@@ -269,7 +272,7 @@ def show_welcome_screen():
     weather_button = create_button(
         button_frame,
         "WEATHER",
-        open_weather
+        show_weather_page
     )
 
     weather_button.pack(
@@ -279,30 +282,27 @@ def show_welcome_screen():
         padx=(8, 0)
     )
 
-    # Safety message
-    footer = tk.Label(
+    # Footer
+    tk.Label(
         main_frame,
         text="SAFETY FIRST  |  COMFORT ALWAYS",
         font=("Arial", 9, "bold"),
         fg=GREEN,
         bg=BG
-    )
-    footer.pack(pady=20)
+    ).pack(pady=20)
 
-    # Bottom message
-    bottom = tk.Label(
+    tk.Label(
         main_frame,
         text="HAVE A SAFE AND ENJOYABLE RIDE!",
         font=("Arial", 10, "bold"),
         fg=GRAY,
         bg=BG
-    )
-    bottom.pack(pady=2)
+    ).pack(pady=2)
 
 
-# -----------------------------
+# =====================================
 # LOADING ANIMATION
-# -----------------------------
+# =====================================
 
 def load_system(progress=0):
 
@@ -326,9 +326,9 @@ def load_system(progress=0):
         show_welcome_screen()
 
 
-# -----------------------------
+# =====================================
 # START APPLICATION
-# -----------------------------
+# =====================================
 
 load_system()
 

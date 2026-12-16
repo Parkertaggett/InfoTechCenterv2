@@ -1,85 +1,126 @@
+
 import tkinter as tk
 
-# Gas information
-gas_level = 75
-mpg = 28
-tank_capacity = 15
+def show_fuel(parent, show_welcome):
 
-# Calculate miles until empty
-miles_until_empty = (gas_level / 100) * mpg * tank_capacity
+    fuel_frame = tk.Frame(parent, bg="#0B1220")
 
-# Create new window
-window = tk.Tk()
-window.title("Car InfoTechCenter - Gas Information")
-window.geometry("450x400")
-window.configure(bg="#1c1c1c")
+    BG = "#0B1220"
+    CARD = "#151F30"
+    BLUE = "#00BFFF"
+    WHITE = "#FFFFFF"
+    GRAY = "#AAB7C4"
+    GREEN = "#00E6A0"
 
-# Title
-title = tk.Label(
-    window,
-    text="CAR INFO TECH CENTER",
-    font=("Arial", 18, "bold"),
-    fg="white",
-    bg="#1c1c1c"
-)
-title.pack(pady=20)
+    gas_level = 75
+    mpg = 28
+    tank_capacity = 15
+    miles_until_empty = (gas_level / 100) * mpg * tank_capacity
 
-# Fuel heading
-heading = tk.Label(
-    window,
-    text="FUEL INFORMATION",
-    font=("Arial", 14, "bold"),
-    fg="#00ff99",
-    bg="#1c1c1c"
-)
-heading.pack(pady=10)
+    title = tk.Label(
+        fuel_frame,
+        text="INFOTECHCENTER",
+        font=("Arial", 22, "bold"),
+        fg=BLUE,
+        bg=BG
+    )
+    title.pack(pady=(20, 5))
 
-# Gas level
-gas_label = tk.Label(
-    window,
-    text=f"Gas Level: {gas_level}%",
-    font=("Arial", 14),
-    fg="white",
-    bg="#1c1c1c"
-)
-gas_label.pack(pady=8)
+    subtitle = tk.Label(
+        fuel_frame,
+        text="FUEL INFORMATION",
+        font=("Arial", 11, "bold"),
+        fg=GRAY,
+        bg=BG
+    )
+    subtitle.pack(pady=(0, 20))
 
-# MPG
-mpg_label = tk.Label(
-    window,
-    text=f"Fuel Efficiency: {mpg} MPG",
-    font=("Arial", 14),
-    fg="white",
-    bg="#1c1c1c"
-)
-mpg_label.pack(pady=8)
+    card = tk.Frame(fuel_frame, bg=CARD, padx=25, pady=20)
+    card.pack(padx=35, fill="x")
 
-# Miles until empty
-miles_label = tk.Label(
-    window,
-    text=f"Miles Until Empty: {miles_until_empty:.0f} miles",
-    font=("Arial", 14),
-    fg="white",
-    bg="#1c1c1c"
-)
-miles_label.pack(pady=8)
+    tk.Label(
+        card,
+        text="CURRENT FUEL LEVEL",
+        font=("Arial", 11, "bold"),
+        fg=GRAY,
+        bg=CARD
+    ).pack()
 
-# Low gas warning
-if gas_level <= 20:
-    warning = "WARNING: LOW GAS!"
-    color = "red"
-else:
-    warning = "Gas Level: Good"
-    color = "#00ff99"
+    tk.Label(
+        card,
+        text=f"{gas_level}%",
+        font=("Arial", 38, "bold"),
+        fg=GREEN,
+        bg=CARD
+    ).pack(pady=5)
 
-warning_label = tk.Label(
-    window,
-    text=warning,
-    font=("Arial", 14, "bold"),
-    fg=color,
-    bg="#1c1c1c"
-)
-warning_label.pack(pady=20)
+    progress_bg = tk.Frame(card, bg="#303B46", height=13)
+    progress_bg.pack(fill="x", pady=10)
+    progress_bg.pack_propagate(False)
 
-# Keep window open
-window.mainloop()
+    progress_fill = tk.Frame(
+        progress_bg,
+        bg=GREEN,
+        width=progress_bg.winfo_width(),
+        height=13
+    )
+    progress_fill.place(relwidth=gas_level / 100, relheight=1)
+
+    if gas_level <= 20:
+        status = "WARNING: LOW FUEL"
+        status_color = "#FF5555"
+    else:
+        status = "FUEL LEVEL: GOOD"
+        status_color = GREEN
+
+    tk.Label(
+        card,
+        text=status,
+        font=("Arial", 10, "bold"),
+        fg=status_color,
+        bg=CARD
+    ).pack(pady=5)
+
+    details = tk.Frame(fuel_frame, bg=BG)
+    details.pack(pady=18)
+
+    tk.Label(
+        details,
+        text=f"MPG: {mpg}",
+        font=("Arial", 13, "bold"),
+        fg=WHITE,
+        bg=BG
+    ).pack(pady=3)
+
+    tk.Label(
+        details,
+        text=f"Tank Capacity: {tank_capacity} gallons",
+        font=("Arial", 13),
+        fg=GRAY,
+        bg=BG
+    ).pack(pady=3)
+
+    tk.Label(
+        details,
+        text=f"Estimated Range: {miles_until_empty:.0f} miles",
+        font=("Arial", 13, "bold"),
+        fg=BLUE,
+        bg=BG
+    ).pack(pady=3)
+
+    back_button = tk.Button(
+        fuel_frame,
+        text="← BACK TO WELCOME",
+        font=("Arial", 11, "bold"),
+        bg=BLUE,
+        fg=BG,
+        activebackground=GREEN,
+        relief="flat",
+        cursor="hand2",
+        padx=20,
+        pady=10,
+        command=show_welcome
+    )
+    back_button.pack(pady=15)
+
+    return fuel_frame
